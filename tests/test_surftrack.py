@@ -63,6 +63,15 @@ def _two_blobs():
                             coords={"lat": da.lat, "lon": da.lon})
         return da, mask
 
+def _small_tracker(da, mask, min_area_cells):
+    return SurfTracker(
+        da, mask, 
+        radius=1, 
+        min_size_quartile=0.0, 
+        min_area_cells=min_area_cells,
+        xdim="lon", ydim="lat"
+    )
+
 # ── shared fixture ────────────────────────────────────────────────────────────
 
 @pytest.fixture
@@ -278,6 +287,26 @@ def test_filter_area_absolute_floor(example_data):
     assert int(low.values.sum()) == 2 * (36 + 9)    # both blobs kept
     assert int(high.values.sum()) == 2 * 36         # only large blob kept
 
+def test_filter_area_correct_percent_accepted():
+    """Verify that percent area accepted and rejected is calculated correctly."""
+    da, mask = _two_blobs()
+
+    result = _small_tracker(da, mask, min_area_cells=20).run()
+
+    total = 2 * (36 + 9)  # total cells in both blobs
+    rejected = 2 * 9  # small blob is rejected
+
+    assert result.attrs["percent area accept"] == pytest.approx((total - rejected) / total)     # 0.2
+    assert result.attrs["percent area reject"] == pytest.approx(rejected / total)               # 0.8
+
+def test_filter_area_correct_percent_accepted_no_reject():
+    """Verify that all area is accepted even if object area is on the threshold."""
+    da, mask = _two_blobs()
+
+    result = _small_tracker(da, mask, min_area_cells=9).run()
+
+    assert result.attrs["percent area accept"] == pytest.approx(1.0)  # 100%
+    assert result.attrs["percent area reject"] == pytest.approx(0.0)   # 0%
 
 def test_filter_area_threshold_is_max_of_floor_and_percentile():
     """Change 1 — when min_area_cells >> blob size, everything is removed."""
@@ -609,15 +638,58 @@ class TestSurfTrackerContainThresh:
 
     def test_diagonal_shift():
         """Events that touch diagonally are one event using method 3d 
-        and not one event using method temporal neighbor"""
-        data = np.zeros(2, 6, 6)
+        and not one event using method temporal neighbor. Test through
+        labeling functions."""
+        data = np.zeros((2, 6, 6))
         data[0, 0:2, 0:2] = 1
         data[1, 2:4, 2:4] = 1
 
-        _, n_gap = label_func(gap)
-
         assert label_3d(data)[1] == 1
         assert label_temporal_neighbor(data)[1] == 2
+
+    def _blob_tracker(frames, method):
+        """SurfTracker for 2D frames."""
+        da = _make_da(frames)
+        mask = xr.DataArray(np.ones(frames[0].shape), dims=["lat", "lon"],
+            coords={"lat": da.lat, "lon": da.lon})
+        
+        return SurfTrack(
+            da, mask,
+            radius=1,
+            min_size_quartile=0.0,
+            min_area_cells=1,
+            xdim="lon",
+            ydim="lat",
+            method=method,
+        )
+    
+    @pytest.mark.parameterize(
+        "method, expected_events",
+        [
+            pytest.param("3d", 1, id="3d"),
+            pytest.param("temporal_neighbor", 2, id="temporal_neighbor")
+        ]
+    )
+    def test_diagonal_shift_surftrack():
+        """Events that touch diagonally are one event using method 3d 
+        and not one event using method temporal neighbor. Test through
+        SurfTrack."""
+        f0 = np.zeros((8, 8)); f0[0:2, 0:2] = 1     # time step t = 0
+        f1 = np.zeros((8,8)); f1[2:4, 2:4] = 1      # time step t = 1
+
+        t = _blobl_tracker([f0, f1], method)
+        t.run()
+
+        assert t.n_events() == expected_events
+    
+    def test_diagonal_shift_control():
+        """Control test for test_diagonal_shift to make sure that an event
+        that doesn't move remains one event."""
+        data = np.zeros((2, 6, 6))
+        data[:, 0:2, 0:2] = 1
+
+        assert label_3d(data)[1] == 1
+        assert label_temporal_neighbor(data)[1] == 1
  
     def test_invalid_method_raises_on_init(self):
         da, mask = self._blob_pair()
@@ -762,15 +834,6 @@ class TestSurfTrackerIntegration:
     
     # ── SurfTracker Rerunning ─────────────────────────────────────────────────────────────────
 
-    def _small_tracker(da, mask, min_area_cells):
-        return SurfTracker(
-            da, mask, 
-            radius=1, 
-            min_size_quartile=0.0, 
-            min_area_cells=min_area_cells,
-            xdim="lon", ydim="lat"
-        )
-
     def test_rerun_labels_match_fresh_labels():
         """Rerunning with updated parameters produces same labels as a 
         fresh tracker with those parameters"""
@@ -796,3 +859,45 @@ class TestSurfTrackerIntegration:
         fresh_result = _small_tracker(min_area_cells=20).run()
 
         assert rerun.attrs["final objects tracked"] == fresh.attrs["final objects tracked"]
+
+    # ── SurfTracker Date-Line Wrapping ─────────────────────────────────────────────────────────────────
+
+    @pytest.mark.parametrize(
+        "lon, expected_events",
+        [
+            pytest.param(np.arange(0.0, 360.0, 1.0), 1, id="global-1deg"),
+            pytest.param(np.arange(0.0, 360.0, 0.25), 1, id="global-0.25deg"),
+            pytest.param(np.arange(-180.0, 180.0, 1.0), 1, id="global-minus180"),
+            pytest.param(np.arange(0.0, 360.0, 10.0), 1, id="global-coarse-10deg"),
+            pytest.param(np.arange(120.0, 140.0, 1.0), 2, id="regional"),
+            pytest.param(
+                np.arange(359.0, -1.0, -1.0), 1, id="global-decreasing",
+                marks=pytest.mark.xfail(
+                    reason="track() never wraps when longitudes decrease",
+                    strict=True
+                )
+            ),
+        ]
+    )
+    def test_track_wraps_global_only(lon, expected_events):
+        """Blobs at west and east edges in the same row are only one event on a global grid. 
+        If grid is regional, blobs are two events."""
+        X = lon.size
+        data = np.zeros((1, 10, X))
+        data[0, 4:8, 0:3] = 1   # west edge
+        data[0, 4:8, X - 3:X]   # east edge in the same rows
+
+        lat = np.arange(10.0)
+        da = xr.DataArray(data, dims=["time", "lat", "lon"],
+            coords={"time": [0], "lat": lat, "lon": lon})
+        mask = xr.DataArray(np.ones((10, X)), dims=["lat", "lon"],
+            coords={"lat": lat, "lon": lon})
+
+        t = SurfTrack(
+            da, mask,
+            radius=1, min_size_quartile=0.0, min_area_cells=1, 
+            xdim="lon", ydim="lat",
+        )
+        t.run()
+
+        assert t.n_events() == expected_events
