@@ -248,7 +248,7 @@ class MotionMeasures:
         Parameters
         ----------
         coords : List[Tuple[float, float]]
-            Sequence of (longitude, latitude) coordinates
+            Sequence of (latitude, longitude) coordinates
 
         Returns
         -------
@@ -267,8 +267,8 @@ class MotionMeasures:
         delta_lons = []
         delta_lats = []
         for i in range(len(coords) - 1):
-            lon1, lat1 = coords[i]
-            lon2, lat2 = coords[i + 1]
+            lat1, lon1 = coords[i]
+            lat2, lon2 = coords[i + 1]
             delta_lons.append(lon2 - lon1)
             delta_lats.append(lat2 - lat1)
 
