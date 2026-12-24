@@ -7,17 +7,17 @@ demonstrated here using temperature anomalies to identify marine heatwaves
 that can be thresholded into spatially coherent features and has sufficient temporal resolution 
 to resolve event evolution.
 
-Ocetrac provides two core tracking algorithms, **DeepTrack** and **SurfTrack**. 
+Ocetrac provides two core tracking algorithms, **DepthTrack** and **SurfTrack**. 
 Both operate lazily using `Dask <https://www.dask.org>`_, enabling 
 efficient processing of large gridded datasets without loading everything into memory at once.
 
 .. figure:: /_static/ocetrac_flowchart.jpg
-   :alt: Ocetrac processing pipeline for SurfTrack and DeepTrack
+   :alt: Ocetrac processing pipeline for SurfTrack and DepthTrack
    :align: center
    :width: 100%
 
    Overview of the six-step Ocetrac processing pipeline for surface (SurfTrack) and
-   subsurface (DeepTrack) feature tracking: (1) input temperature field, (2) anomaly
+   subsurface (DepthTrack) feature tracking: (1) input temperature field, (2) anomaly
    computation, (3) feature detection, (4) morphological operations (closing and
    opening), (5) area/volume thresholding, and (6) temporal tracking using either
    permissive (overlap > 0) or restrictive (overlap > user-defined threshold) criteria.
@@ -26,7 +26,7 @@ efficient processing of large gridded datasets without loading everything into m
 High-Level Architecture
 -----------------------
 
-**DeepTrack** operates on four-dimensional fields with dimensions 
+**DepthTrack** operates on four-dimensional fields with dimensions 
 ``(time, depth, lat, lon)``, allowing for the tracking of subsurface features across depth layers 
 as well as time. **SurfTrack** operates on one depth layer (such as the surface layer) with 
 dimensions ``(time, lat, lon)`` and is designed for phenomena such as surface marine heatwaves andcold 
@@ -42,7 +42,7 @@ integer value corresponds to a unique tracked event.
 Input Specifications and Preprocessing
 ---------------------------------------
 
-Both tracking algorithms require input data as an ``xarray.DataArray``. DeepTrack expects dimensions 
+Both tracking algorithms require input data as an ``xarray.DataArray``. DepthTrack expects dimensions 
 ``(time, depth, lat, lon)``; SurfTrack expects ``(time, lat, lon)``. The spatial coordinates 
 should be latitude and longitude, and the time dimension should be uniformly spaced 
 to ensure optimal tracking performance. Temporal gaps can be filled using linear interpolation 
@@ -63,20 +63,20 @@ spatiotemporal field.
 
 ----
 
-DeepTrack Workflow
+DepthTrack Workflow
 ---------
 
-The diagram below illustrates the DeepTrack workflow from raw input to labelled output.
+The diagram below illustrates the DepthTrack workflow from raw input to labelled output.
 
 .. figure:: /_static/deeptrack_dataflow_ss.png
-   :alt: DeepTrack data flow diagram
+   :alt: DepthTrack data flow diagram
    :align: center
    :width: 100%
 
 ----
-DeepTrack runs a six-step pipeline to produce a labelled four-dimensional event array. Each 
+DepthTrack runs a six-step pipeline to produce a labelled four-dimensional event array. Each 
 step can be called individually or the full pipeline can be executed in one call via 
-:meth:`~ocetrac.DeepTrack.DeepTracker.run`.
+:meth:`~ocetrac.DepthTrack.DepthTracker.run`.
 
 Step 1 — Morphological cleaning
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -129,8 +129,8 @@ Implementation example
 
    import ocetrac
 
-   # Initialise DeepTracker with user-defined parameters
-   tracker = ocetrac.DeepTrack.DeepTracker(
+   # Initialise DepthTracker with user-defined parameters
+   tracker = ocetrac.DepthTrack.DepthTracker(
        da,                     # xarray.DataArray (time, depth, lat, lon)
        radius=3,               # morphological disk radius in grid cells
        min_area_cells=200,     # absolute minimum 2-D blob area
@@ -161,12 +161,12 @@ SurfTrack Workflow
  
 SurfTrack operates on three-dimensional data ``(time, lat, lon)`` and runs a four-step 
 pipeline: **clean → filter → track → postprocess**. Its approach to temporal linking 
-differs from DeepTrack. Rather than linking objects timestep-by-timestep 
+differs from DepthTrack. Rather than linking objects timestep-by-timestep 
 using a containment score, SurfTrack applies 3-D connected-component labelling across 
 the entire ``(time, lat, lon)`` cube simultaneously, which produces a looser, more 
 permissive connectivity in the temporal direction.
 
-The diagram below illustrates the DeepTrack data flow pipeline from raw input to labelled output.
+The diagram below illustrates the DepthTrack data flow pipeline from raw input to labelled output.
 
 .. figure:: /_static/surftrack_dataflow_ss.png
    :alt: SurfTrack data flow diagram
@@ -221,7 +221,7 @@ Step 3 — 3-D connected-component labelling
 SurfTrack applies 3-D connected-component labelling across the entire 
 ``(time, lat, lon)`` cube simultaneously using ``connectivity=3`` — full 26-connectivity, 
 meaning face, edge, and corner neighbours are all considered connected in three 
-dimensions. This is fundamentally different from DeepTrack's timestep-by-timestep 
+dimensions. This is fundamentally different from DepthTrack's timestep-by-timestep 
 containment linking: here, any two active voxels that are spatially or temporally 
 adjacent (including diagonals) within the cube are merged into a single event. This 
 makes temporal linking **looser and more permissive** — an object can move diagonally 
@@ -292,23 +292,23 @@ Key Concepts
    treated as if the grid is periodic. A larger ``R`` merges nearby features; a smaller 
    ``R`` preserves finer structure at the risk of retaining noise.
  
-**Connectivity** *(SurfTrack vs DeepTrack)*
+**Connectivity** *(SurfTrack vs DepthTrack)*
    SurfTrack applies 3-D connected-component labelling with ``connectivity=3`` 
    (full 26-connectivity) across the entire ``(time, lat, lon)`` cube simultaneously. 
    This is a **loose, permissive** approach where any two active voxels that are adjacent 
-   in space or time (including diagonals) are part of the same event. DeepTrack instead 
+   in space or time (including diagonals) are part of the same event. DepthTrack instead 
    links objects timestep-by-timestep using a containment score, which is more 
    conservative and explicit about what constitutes a connected event.
  
-**Containment score** *(DeepTrack only)*
-   DeepTrack links objects across timesteps using a containment score that combines 
+**Containment score** *(DepthTrack only)*
+   DepthTrack links objects across timesteps using a containment score that combines 
    voxel overlap with physical cell volume. The ``alpha`` parameter weights these two 
    components (``0`` = volume only, ``1`` = voxel only). Objects are linked only if 
    their score exceeds ``contain_thresh``.
  
 **Minimum area filter**
    Small objects are discarded after labelling. In SurfTrack the effective threshold is 
-   ``max(min_area_cells, percentile(areas, min_size_quartile))``. In DeepTrack this is 
+   ``max(min_area_cells, percentile(areas, min_size_quartile))``. In DepthTrack this is 
    controlled separately at the 2-D level (``min_area_cells``, ``min_quantile``) and 
    at the 3-D level (``frac_filter``).
  

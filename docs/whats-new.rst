@@ -26,6 +26,17 @@ commits and pull requests, see the `GitHub changelog <https://github.com/ocetrac
     Bug fixes
     ~~~~~~~~~
 
+Unreleased
+----------
+
+Breaking changes
+~~~~~~~~~~~~~~~~
+
+- Renamed the `ocetrac.DeepTrack` module to `ocetrac.DepthTrack` and the
+  `DeepTracker` class to :class:`ocetrac.DepthTrack.DepthTracker`. The old names
+  still work, but importing `ocetrac.DeepTrack` or creating a `DeepTracker`
+  emits a `DeprecationWarning`; use the new names instead.
+
 v0.1.7 (18 June 2026)
 ----------------------
 
@@ -37,7 +48,7 @@ New Features
   ``(time, depth, lat, lon)``.
  
 - Restructured the package so that the original tracking algorithm is now formalised as
-  :mod:`ocetrac.SurfTrack`, giving each tracker a namespace and making it
+  `ocetrac.SurfTrack`, giving each tracker a namespace and making it
   easier to add new trackers in the future.
  
 - Added :meth:`~ocetrac.DeepTrack.DeepTracker.connect_depth` for linking blobs across
@@ -64,7 +75,7 @@ Documentation
 Internal Changes
 ~~~~~~~~~~~~~~~~
  
-- Reorganised the package into :mod:`ocetrac.SurfTrack` and :mod:`ocetrac.DeepTrack`
-  submodules. The original algorithm is preserved and the :mod:`ocetrac.SurfTrack`
+- Reorganised the package into `ocetrac.SurfTrack` and `ocetrac.DeepTrack`
+  submodules. The original algorithm is preserved and the `ocetrac.SurfTrack`
   interface is unchanged.
  

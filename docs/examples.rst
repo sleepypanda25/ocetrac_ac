@@ -8,7 +8,7 @@ that explain the implementation details of each tracking method.
 Overview
 --------
 
-- `Ocetrac Overview <examples/ocetrac_overview.html>`_ — Architecture, data flow, and key concepts behind SurfTrack and DeepTrack.
+- `Ocetrac Overview <examples/ocetrac_overview.html>`_ — Architecture, data flow, and key concepts behind SurfTrack and DepthTrack.
  
 Tutorials
 --------
@@ -55,10 +55,10 @@ Tutorials
      <div class="gallery-card">
        <a href="examples/DeepTrack_tutorial.html">
          <div class="gallery-thumb">
-           <img src="_static/deeptrack_preview.png" alt="DeepTrack Tutorial" />
+           <img src="_static/deeptrack_preview.png" alt="DepthTrack Tutorial" />
          </div>
          <div class="gallery-body">
-           <div class="gallery-title">DeepTrack Tutorial</div>
+           <div class="gallery-title">DepthTrack Tutorial</div>
            <div class="gallery-desc">Track subsurface marine heatwaves in 4-D (time, depth, lat, lon) CESM2 data.</div>
          </div>
        </a>

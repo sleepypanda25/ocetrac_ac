@@ -17,7 +17,7 @@ Planned features
 **Performance**
 - Optimize Dask integration for larger-than-memory datasets, including chunked
   temporal (t−1 → t) connectivity via boundary patching in `SurfTrack.utils` and
-  3-D (time × depth × lat × lon) chunking strategies unique to DeepTrack
+  3-D (time × depth × lat × lon) chunking strategies unique to DepthTrack
 - Reduce memory footprint during connected component labelling
 - Add benchmarking capabilities to track performance across releases, with CI
 - validation of memory behavior under realistic Dask configurations
@@ -38,7 +38,7 @@ Planned features
 **Documentation and examples**
 - Add tutorial: temporal-neighbour (t−1 → t) connectivity with boundary patching for `SurfTrack`
 - Add tutorial: boundary patching on ERA5 data
-- Add tutorial: `DeepTrack` measures (shape, motion, intensity) to complement the existing `SurfTrack` Measures tutorial
+- Add tutorial: `DepthTrack` measures (shape, motion, intensity) to complement the existing `SurfTrack` Measures tutorial
 - Improve API reference with richer docstrings and usage examples
 - Add example on isopycnal surfaces
 
@@ -49,5 +49,5 @@ Community goals
  
 Ocetrac is built to be extended. Beyond the planned features above, we hope the 
 community will contribute new tracking algorithms, grid adapters, and diagnostic 
-tools. The long-term vision is a modular framework where SurfTrack and DeepTrack 
+tools. The long-term vision is a modular framework where SurfTrack and DepthTrack 
 are two of many available trackers.

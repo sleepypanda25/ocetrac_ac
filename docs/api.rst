@@ -86,33 +86,33 @@ Measures — plotting
 
 ----
 
-DeepTrack
----------
+DepthTrack
+----------
 
 Tracker
 ^^^^^^^
 
-.. currentmodule:: ocetrac.DeepTrack
+.. currentmodule:: ocetrac.DepthTrack
 
 .. autosummary::
    :toctree: ./_generated/
 
-   DeepTracker
-   DeepTracker.run
-   DeepTracker.clean
-   DeepTracker.label
-   DeepTracker.connect_depth
-   DeepTracker.prefilter
-   DeepTracker.track
-   DeepTracker.postprocess
-   DeepTracker.n_events
-   DeepTracker.event_duration
-   DeepTracker.summary
+   DepthTracker
+   DepthTracker.run
+   DepthTracker.clean
+   DepthTracker.label
+   DepthTracker.connect_depth
+   DepthTracker.prefilter
+   DepthTracker.track
+   DepthTracker.postprocess
+   DepthTracker.n_events
+   DepthTracker.event_duration
+   DepthTracker.summary
 
 Grid
 ^^^^
 
-.. currentmodule:: ocetrac.DeepTrack.grid
+.. currentmodule:: ocetrac.DepthTrack.grid
 
 .. autosummary::
    :toctree: ./_generated/
@@ -124,7 +124,7 @@ Grid
 Core algorithms
 ^^^^^^^^^^^^^^^
 
-.. currentmodule:: ocetrac.DeepTrack.tracker
+.. currentmodule:: ocetrac.DepthTrack.tracker
 
 .. autosummary::
    :toctree: ./_generated/

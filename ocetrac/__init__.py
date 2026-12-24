@@ -6,7 +6,7 @@ ocetrac
  
 ------------
 preprocessing : anomaly computation, morphological cleaning, thresholding
-DeepTrack     : 4-D connected-component labelling and temporal tracking
+DepthTrack    : 4-D connected-component labelling and temporal tracking
               (time, z_t, nlat, nlon); tracks volumetric events
               through depth and time
 SurfTrack     : 3-D connected-component labelling and temporal tracking

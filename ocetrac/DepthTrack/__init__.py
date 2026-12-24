@@ -1,7 +1,9 @@
 # ============================================================
-# DeepTrack/__init__.py
+# DepthTrack/__init__.py
 # ============================================================
 from __future__ import annotations
+
+import warnings
 
 import numpy as np
 import xarray as xr
@@ -17,7 +19,7 @@ from .tracker import (
 from .grid import make_anisotropic_struct
 from ..preprocessing.preprocessing import clean_binary
 
-__all__ = ["DeepTracker"]
+__all__ = ["DepthTracker", "DeepTracker"]
 
 
 def _checkpoint(name: str, arr) -> None:
@@ -61,7 +63,7 @@ def _wrap_longitude(arr: np.ndarray) -> np.ndarray:
                     out[t, z][out[t, z] == old_id] = new_id
     return out
 
-class DeepTracker:
+class DepthTracker:
     """
     4-D event tracker
 
@@ -120,7 +122,7 @@ class DeepTracker:
         self.result:          xr.DataArray | None = None
 
     # ── Step 1 ───────────────────────────────────────────────────────────────
-    def clean(self) -> "DeepTracker":
+    def clean(self) -> "DepthTracker":
         """Binarise and morphologically clean (close→open) the input field."""
         print("Step 1 · morphological cleaning …")
         self.binary_clean = clean_binary(
@@ -132,7 +134,7 @@ class DeepTracker:
         return self
 
     # ── Step 2 ───────────────────────────────────────────────────────────────
-    def label(self) -> "DeepTracker":
+    def label(self) -> "DepthTracker":
         """
         Label each (t, z) slice with 2-D connected components, then
         apply longitude wrapping so objects that straddle the date line
@@ -163,7 +165,7 @@ class DeepTracker:
         return self
 
     # ── Step 3 ───────────────────────────────────────────────────────────────
-    def connect_depth(self) -> "DeepTracker":
+    def connect_depth(self) -> "DepthTracker":
         """
         Area filter → relabel → 3-D depth connectivity. Then longitude wrap.
         Longitude wrap is applied after 3-D labelling so that any objects
@@ -220,7 +222,7 @@ class DeepTracker:
         return self
 
     # ── Step 4 ───────────────────────────────────────────────────────────────
-    def prefilter(self) -> "DeepTracker":
+    def prefilter(self) -> "DepthTracker":
         """Drop globally smallest 3-D objects by voxel count."""
         if self.labeled_3d is None:
             self.connect_depth()
@@ -237,7 +239,7 @@ class DeepTracker:
         return self
 
     # ── Step 5 ───────────────────────────────────────────────────────────────
-    def track(self, cell_volume: np.ndarray | None = None) -> "DeepTracker":
+    def track(self, cell_volume: np.ndarray | None = None) -> "DepthTracker":
         """Containment-based temporal tracking with lineage preservation."""
         if self.filtered_labels is None:
             self.prefilter()
@@ -256,7 +258,7 @@ class DeepTracker:
         return self
 
     # ── Step 6 ───────────────────────────────────────────────────────────────
-    def postprocess(self) -> "DeepTracker":
+    def postprocess(self) -> "DepthTracker":
         """Wrap tracked array as an xr.DataArray result."""
         if self.tracked is None:
             raise RuntimeError("Call .track() before .postprocess()")
@@ -331,7 +333,7 @@ class DeepTracker:
         durations = self.event_duration()
         n         = len(durations)
         print("=" * 55)
-        print("DeepTracker — Result Summary")
+        print("DepthTracker — Result Summary")
         print("=" * 55)
         print(f"  Input shape    : {tuple(self.da.shape)}")
         print(f"  Tracked events : {n}")
@@ -351,9 +353,28 @@ class DeepTracker:
     def __repr__(self) -> str:
         n = self.n_events() if self.result is not None else "(not run yet)"
         return (
-            f"DeepTracker(shape={tuple(self.da.shape)}, "
+            f"DepthTracker(shape={tuple(self.da.shape)}, "
             f"radius={self.radius}, "
             f"contain_thresh={self.contain_thresh}, "
             f"wrap_lon={self.wrap_lon}, "
             f"events={n})"
         )
+
+
+class DeepTracker(DepthTracker):
+    """
+    Deprecated alias for :class:`DepthTracker`.
+
+    `DeepTracker` has been renamed to `DepthTracker`. Creating a
+    `DeepTracker` emits a `DeprecationWarning`; use `DepthTracker`
+    instead.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        warnings.warn(
+            "DeepTracker has been renamed to DepthTracker. "
+            "Use ocetrac.DepthTrack.DepthTracker instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        super().__init__(*args, **kwargs)

@@ -1,5 +1,5 @@
 # ============================================================
-# DeepTrack/grid.py
+# DepthTrack/grid.py
 # ============================================================
 """
 Grid helpers: depth geometry, cell volume, and structuring elements.

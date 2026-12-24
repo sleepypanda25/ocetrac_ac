@@ -13,7 +13,7 @@ ocetrac
 
 **ocetrac** is a Python package for labelling and tracking geospatial features in gridded datasets. It provides two tracking algorithms:
 
-- **DeepTrack** — 4-D connected-component labelling and temporal tracking across `(time, depth, lat, lon)`, designed for subsurface features such as volumetric marine heatwaves.
+- **DepthTrack** — 4-D connected-component labelling and temporal tracking across `(time, depth, lat, lon)`, designed for subsurface features such as volumetric marine heatwaves.
 - **SurfTrack** — 3-D connected-component labelling and temporal tracking across `(time, lat, lon)`, designed for surface features. SurfTrack supports two temporal connectivity modes:
   - **Permissive** — any spatial overlap between consecutive timesteps links two features as the same event.
   - **Restrictive** — a user-defined overlap threshold (e.g. 0.45) must be exceeded to link two features.
@@ -65,7 +65,7 @@ python -m pytest tests/ -v
 ```
 ocetrac/
 ├── preprocessing/       — anomaly computation, morphological cleaning, thresholding
-├── DeepTrack/           — 4-D tracker (time, depth, lat, lon)
+├── DepthTrack/          — 4-D tracker (time, depth, lat, lon)
 └── SurfTrack/           — 3-D tracker (time, lat, lon)
 ```
 ---
@@ -80,7 +80,7 @@ Issues and pull requests are welcome on [GitHub](https://github.com/ocetrac/ocet
 
 **SurfTrack** — When using the SurfTrack module, please cite the original [software](https://doi.org/10.5281/zenodo.5102928) and [Spatiotemporal Evolution of Marine Heatwaves Globally](https://journals.ametsoc.org/view/journals/atot/aop/JTECH-D-23-0126.1/JTECH-D-23-0126.1.xml).
 
-**DeepTrack** — The DeepTrack module is currently being prepared for publication. Citation details will be added here upon publication.
+**DepthTrack** — The DepthTrack module is currently being prepared for publication. Citation details will be added here upon publication.
 
 ---
 

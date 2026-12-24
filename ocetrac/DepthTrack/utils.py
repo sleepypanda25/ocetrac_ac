@@ -1,5 +1,5 @@
 # ============================================================
-# DeepTrack/utils.py
+# DepthTrack/utils.py
 # ============================================================
 """
 Utility helpers: dask-parallel quantile and memory inspection.

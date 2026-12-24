@@ -33,7 +33,7 @@ lazily using Dask, enabling memory-efficient and parallelised compuation on larg
 Ocetrac provides two core tracking algorithms:
 
 - **SurfTrack** — surface features with dimensions ``(time, lat, lon)``
-- **DeepTrack** — subsurface volumetric features with dimensions ``(time, depth, lat, lon)``
+- **DepthTrack** — subsurface volumetric features with dimensions ``(time, depth, lat, lon)``
 
 .. raw:: html
  

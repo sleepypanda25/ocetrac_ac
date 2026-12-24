@@ -1,7 +1,7 @@
 # ocetrac/tests/conftest.py
 #
-# Adds the repo root to sys.path so that `import ocetrac.DeepTrack`
-# resolves to ocetrac/ocetrac/DeepTrack/.
+# Adds the repo root to sys.path so that `import ocetrac.DepthTrack`
+# resolves to ocetrac/ocetrac/DepthTrack/.
 #
 # Directory layout assumed:
 #
@@ -10,10 +10,10 @@
 #   │   ├── conftest.py                       ← this file
 #   │   ├── test_surftrack.py
 #   │   ├── test_surftrack_measures.py
-#   │   └── test_deeptrack.py
+#   │   └── test_depthtrack.py
 #   └── ocetrac/                              ← Python package
 #       ├── __init__.py
-#       ├── DeepTrack/
+#       ├── DepthTrack/
 #       ├── preprocessing/
 #       └── SurfTrack/
 #           └── measures/
